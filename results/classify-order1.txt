@@ -1,0 +1,40 @@
+== g21nc ../g21.eq 0 0 0 3000000
+CPU time 216.8s
+CPU: job 0 L 0 boxes 3000001+ (truncated) left 0 (recorded 3000000)
+compare: n=3000000 both-excluded 1499234 both-kept 1500006 CPU-only-excluded (GPU safe side) 760 GPU-only-excluded (DANGER) 0
+== z14 ../z14.eq 0 0 0 3000000
+CPU time 120.7s
+CPU: job 0 L 0 boxes 3000001+ (truncated) left 0 (recorded 3000000)
+compare: n=3000000 both-excluded 1498520 both-kept 1500008 CPU-only-excluded (GPU safe side) 1472 GPU-only-excluded (DANGER) 0
+== z7pair ../z7pair.eq 0 24 3842282 1000000
+CPU time 55.8s
+CPU: job 3842282 L 24 boxes 633445 left 0 (recorded 633445)
+compare: n=633445 both-excluded 316583 both-kept 316722 CPU-only-excluded (GPU safe side) 140 GPU-only-excluded (DANGER) 0
+== z7pair ../z7pair.eq 0 24 13176146 1000000
+CPU time 125.0s
+CPU: job 13176146 L 24 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 499290 both-kept 500008 CPU-only-excluded (GPU safe side) 702 GPU-only-excluded (DANGER) 0
+== z7pair ../z7pair.eq 0 24 16565943 1000000
+CPU time 70.3s
+CPU: job 16565943 L 24 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 498725 both-kept 500008 CPU-only-excluded (GPU safe side) 1267 GPU-only-excluded (DANGER) 0
+== z7pair ../z7pair.eq 0 24 9250923 1000000
+CPU time 45.2s
+CPU: job 9250923 L 24 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 499899 both-kept 500006 CPU-only-excluded (GPU safe side) 95 GPU-only-excluded (DANGER) 0
+== z7pair ../z7pair.eq 0 24 1031291 1000000
+CPU time 0.0s
+CPU: job 1031291 L 24 boxes 3 left 0 (recorded 3)
+compare: n=3 both-excluded 2 both-kept 1 CPU-only-excluded (GPU safe side) 0 GPU-only-excluded (DANGER) 0
+== z7pair ../z7pair.eq 0 24 10499176 1000000
+CPU time 84.6s
+CPU: job 10499176 L 24 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 499821 both-kept 500009 CPU-only-excluded (GPU safe side) 170 GPU-only-excluded (DANGER) 0
+== ctrl3 ../ctrl3.eq 0 0 0 3000000
+CPU time 0.0s
+CPU: job 0 L 0 boxes 32531 left 60 (recorded 32531)
+compare: n=32531 both-excluded 12494 both-kept 16325 CPU-only-excluded (GPU safe side) 3712 GPU-only-excluded (DANGER) 0
+== z6d3 ../z6d3.eq 0 0 0 3000000
+CPU time 0.0s
+CPU: job 0 L 0 boxes 1567 left 12 (recorded 1567)
+compare: n=1567 both-excluded 536 both-kept 795 CPU-only-excluded (GPU safe side) 236 GPU-only-excluded (DANGER) 0

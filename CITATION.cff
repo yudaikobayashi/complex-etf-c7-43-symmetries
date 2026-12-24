@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below (attribution is required)."
+title: "No symmetry of order 7 for 43 equiangular lines in C^7"
+type: software
+authors:
+  - family-names: "Kobayashi"
+    given-names: "Yudai"
+    alias: "yudaikobayashi"
+url: "https://github.com/yudaikobayashi/complex-etf-c7-43-symmetries"
+license: CC-BY-4.0

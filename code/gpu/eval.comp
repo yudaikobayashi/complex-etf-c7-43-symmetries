@@ -1,0 +1,159 @@
+#version 450
+// 区間分枝限定の箱の評価 (fp32, 厳密な誤差上界つき)。式は geneq.py の生成物 EQINC を include。
+// 箱の形式 (BW 語): u[0..NV-1] = 中心 (単位: 1 周 = 2^32, θ = 2π u / 2^32),
+//   語 NV..NV+NK-1 = 各変数の段 k (5 ビットずつ 6 個/語, 半幅 = 2^-k 周 = 2π 2^-k rad), 語 NV+NK = job 番号 (バッチ内)。
+// mode 0: 本番 (C.base から C.N 個を評価し、残った箱の子 2 個を T に積む)
+// mode 1: 判定だけ (S[0..n) の箱について outd[i] = 1 (除外) / 0)
+// mode 2: sincos 検査 (S[i] = u, outd[2i], outd[2i+1] = cos, sin のビット)
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_vote : require
+#extension GL_GOOGLE_include_directive : require
+layout(local_size_x = 256) in;
+layout(std430, binding = 0) buffer BS { uint S[]; };
+layout(std430, binding = 1) buffer BT { uint T[]; };
+layout(std430, binding = 2) buffer BC { uint top, N, base, cnt, nleft, overflow, iters, totlo, tothi, p9, p10, p11, evx, evy, evz, p15, cpx, cpy, cpz, p19; } C;
+layout(std430, binding = 3) buffer BJ { uint jobcnt[]; };
+layout(std430, binding = 4) buffer BK { uint kill[]; };
+layout(std430, binding = 5) buffer BL { uint lcnt; uint lp1, lp2, lp3; uint LB[]; };
+layout(std430, binding = 6) buffer BO { uint outd[]; };
+layout(push_constant) uniform PC { uint mode; uint n; uint lcap; uint kmin; } pc;
+
+#define EQ_DEFS
+#include "eq.inc"
+#undef EQ_DEFS
+vec2 E[NV];
+float R[NV];
+#ifndef SPLIT
+#define SPLIT 0
+#endif
+// 分ける変数の選び方 (判定の正しさには無関係): 0 = 最大幅 (bbgen と同じ), 1 = 全式の寄与の和 (smear), 2 = 最も除外に近い式の寄与
+float SM[NV];
+float CT[NV];
+float bestRho;
+
+vec2 cmul(vec2 a, vec2 b) { precise vec2 r; r.x = a.x * b.x - a.y * b.y; r.y = a.x * b.y + a.y * b.x; return r; }
+vec2 cj(vec2 a) { return vec2(a.x, -a.y); }
+
+// e^{2πi u/2^32}。引数の還元は整数で厳密: q = 最も近い 4 分円, rem = u - q 2^30 ∈ [-2^29, 2^29)。
+// x = rem * K (K = fl(2π)/2^32, 2π/2^32 より相対 2.8e-8 大)、|x| <= π/4 + 微小。
+// Taylor: cos は x^10 まで (打ち切り <= x^12/12! < 1.2e-10), sin は x^11 まで (< 7e-12)。
+vec2 expi(uint u) {
+  uint q = (u + 0x20000000u) >> 30;
+  int rem = int(u - (q << 30));
+  precise float x = float(rem) * uintBitsToFloat(0x30C90FDBu);
+  precise float y = x * x;
+  precise float c = fma(y, -1.0 / 3628800.0, 1.0 / 40320.0);
+  c = fma(y, c, -1.0 / 720.0); c = fma(y, c, 1.0 / 24.0); c = fma(y, c, -0.5); c = fma(y, c, 1.0);
+  precise float s = fma(y, -1.0 / 39916800.0, 1.0 / 362880.0);
+  s = fma(y, s, -1.0 / 5040.0); s = fma(y, s, 1.0 / 120.0); s = fma(y, s, -1.0 / 6.0); s = fma(y, s, 1.0);
+  s = s * x;
+  if (q == 0u) return vec2(c, s);
+  if (q == 1u) return vec2(-s, c);
+  if (q == 2u) return vec2(-c, -s);
+  return vec2(s, -c);
+}
+
+const float SDF = SQRTD;          // fl(sqrt(DD))
+const float CF = 64.0 / 8388608.0; // 64 u, u = 2^-23
+
+bool testEq(float a, bool small, float sr, float si, float Rb, float S, float sumr, float EH, float EG) {
+  precise float E1 = EH + EG * sumr;
+  precise float Rbp = Rb + E1;
+  precise float Sp = S + EH;
+  precise float lo1 = small ? -1.0 : a - sr - Rbp;
+  precise float lo = max(lo1, a - Sp);
+  precise float hr = a + sr + Rbp;
+  precise float hq = si + Rbp + (small ? a : 0.0);
+  precise float hi = min(sqrt(hr * hr + hq * hq), a + Sp);
+  precise float err = CF * (a + sr + si + Rbp + Sp + 3.0);
+  return (lo - err > SDF) || (hi + err < SDF);
+}
+
+// 2 次の判定 (LOG.md §2b): e^{iψ} = 1 + iψ - ψ^2/2 + ρ, |ρ| <= |ψ|^3/6。v ẑ_t の実部・虚部の符号で -ψ^2/2 の項を片側に押さえる。
+//   Re(v h(θ)) ∈ [a - sr - Qlo - R3 - E2, a + sr + Qhi + R3 + E2],  |Im(v h(θ))| <= si + Qim + R3 + E2 (+a: small のとき)
+//   E2 = EH + EG sumr + D2 Rb (中心の値の誤差と 2 次の係数 ẑ_t の誤差)。1 次・旧 2 次 (testEq) の範囲とも交わりを取る。
+const float D2C = 85.0 * 1.1 / 8388608.0;
+bool testEq2(float a, bool small, float sr, float si, float Rb, float S, float sumr, float EH, float EG, float Qlo, float Qhi, float Qim, float R3) {
+  precise float E1 = EH + EG * sumr;
+  precise float E2 = E1 + D2C * Rb;
+  precise float Rbp = Rb + E1;
+  precise float Sp = S + EH;
+  precise float loA = small ? -1.0 : a - sr - Rbp;
+  precise float loB = small ? -1.0 : a - sr - Qlo - R3 - E2;
+  precise float lo = max(max(loA, loB), a - Sp);
+  precise float hrA = a + sr + Rbp;
+  precise float hqA = si + Rbp + (small ? a : 0.0);
+  precise float hrB = a + sr + Qhi + R3 + E2;
+  precise float hqB = si + Qim + R3 + E2 + (small ? a : 0.0);
+  precise float hi = min(min(sqrt(hrA * hrA + hqA * hqA), sqrt(hrB * hrB + hqB * hqB)), a + Sp);
+  precise float err = CF * (a + sr + si + Rbp + Sp + Qlo + Qhi + Qim + R3 + E2 + 3.0);
+  return (lo - err > SDF) || (hi + err < SDF);
+}
+
+#include "eq.inc"
+
+uint getk(uint off, int j) { return (S[off + NV + j / 6] >> (5 * (j % 6))) & 31u; }
+
+void main() {
+  uint i = gl_GlobalInvocationID.x;
+  if (pc.mode == 2u) {
+    if (i < pc.n) { vec2 e = expi(S[i]); outd[2 * i] = floatBitsToUint(e.x); outd[2 * i + 1] = floatBitsToUint(e.y); }
+    return;
+  }
+  bool act = (pc.mode == 0u) ? (i < C.N) : (i < pc.n);
+  uint off = ((pc.mode == 0u) ? (C.base + i) : i) * BW;
+  uint job = 0u; bool cnted = false; bool surv = false; int jm = 0; uint km = 99u;
+  if (act) {
+    job = S[off + NV + NK];
+    cnted = (pc.mode == 0u) ? (kill[job] == 0u) : true;
+  }
+  if (cnted) {
+    for (int j = 0; j < NV; j++) {
+      uint k = getk(off, j);
+      E[j] = expi(S[off + j]);
+      R[j] = uintBitsToFloat(0x40C90FDBu - (k << 23)); // fl(2π) 2^-k (厳密), fl(2π) > 2π
+      if (k < km) { km = k; jm = j; }
+    }
+    for (int j = 0; j < NV; j++) SM[j] = 0.0;
+    bestRho = -1.0;
+    bool ex = excludedBox();
+#if SPLIT > 0
+    if (!ex) { float bs = -1.0; int jb = jm; for (int j = 0; j < NV; j++) if (getk(off, j) < 30u && SM[j] > bs) { bs = SM[j]; jb = j; } jm = jb; }
+#endif
+    if (pc.mode == 1u) { outd[i] = ex ? 1u : 0u; return; }
+    if (!ex) {
+      if (km >= pc.kmin) {
+        uint li = atomicAdd(lcnt, 1u);
+        if (li < pc.lcap) for (int w = 0; w < BW; w++) LB[li * BW + w] = S[off + w];
+      } else surv = true;
+    }
+  }
+  if (pc.mode != 0u) return;
+  // 箱数を job ごとに数える (サブグループ内が同じ job ならまとめて 1 回)
+  uint j0 = subgroupBroadcastFirst(job);
+  bool same = subgroupAll(!cnted || job == j0);
+  if (same) {
+    uint c = subgroupAdd(cnted ? 1u : 0u);
+    if (subgroupElect() && c > 0u) atomicAdd(jobcnt[j0], c);
+  } else if (cnted) atomicAdd(jobcnt[job], 1u);
+  // 子を積む
+  uvec4 b = subgroupBallot(surv);
+  uint ns = subgroupBallotBitCount(b);
+  uint o = subgroupBallotExclusiveBitCount(b);
+  uint bs = 0u;
+  if (subgroupElect() && ns > 0u) bs = atomicAdd(C.cnt, 2u * ns);
+  bs = subgroupBroadcastFirst(bs);
+  if (surv) {
+    uint d0 = (bs + 2u * o) * BW, d1 = d0 + BW;
+    for (int w = 0; w < BW; w++) { uint v = S[off + w]; T[d0 + w] = v; T[d1 + w] = v; }
+    uint kj = getk(off, jm);
+    uint h = 1u << (31u - kj);           // 子の半幅 2^-(kj+1) 周
+    T[d0 + jm] = S[off + jm] - h;
+    T[d1 + jm] = S[off + jm] + h;
+    uint kw = NV + jm / 6; uint sh = 5 * (jm % 6);
+    uint nw = (S[off + kw] & ~(31u << sh)) | ((kj + 1u) << sh);
+    T[d0 + kw] = nw; T[d1 + kw] = nw;
+  }
+}

@@ -1,0 +1,5 @@
+(1) 15 equations = exactly the distinct off-diagonal |<.,.>|^2 of the 15 vectors x0, P^m x1, P^m x2: OK
+(2) value multiset of the 15 equations invariant under all 24 maps: OK
+(3) job <-> box map consistent with rootBox: OK
+(4) orbits 700104 sum 16777216
+    every orbit rep has a finished job line with left 0: True extra 0

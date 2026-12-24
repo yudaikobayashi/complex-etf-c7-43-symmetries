@@ -1,0 +1,21 @@
+#version 450
+// 制御: mode 0 = 評価の前 (この回に取る N 個と indirect 引数), mode 1 = 評価の後 (top 更新と複写の引数)
+layout(local_size_x = 1) in;
+layout(std430, binding = 0) buffer BC { uint top, N, base, cnt, nleft, overflow, iters, totlo, tothi, p9, p10, p11, evx, evy, evz, p15, cpx, cpy, cpz, p19; } C;
+layout(push_constant) uniform PC { uint mode; uint nmax; uint cap; uint bw; } pc;
+void main() {
+  if (pc.mode == 0u) {
+    uint top = C.top;
+    uint room = pc.cap - top;               // 子は高々 2N 個, 正味の増加は高々 N
+    uint n = min(top, min(pc.nmax, room));
+    if (n == 0u && top > 0u) C.overflow = 1u;
+    C.N = n; C.base = top - n; C.cnt = 0u;
+    C.evx = (n + 255u) / 256u; C.evy = 1u; C.evz = 1u;
+  } else {
+    uint c = C.cnt;
+    C.cpx = (c * pc.bw + 255u) / 256u; C.cpy = 1u; C.cpz = 1u;
+    C.top = C.base + c;
+    uint lo = C.totlo + C.N; if (lo < C.totlo) C.tothi += 1u; C.totlo = lo;
+    C.iters += 1u;
+  }
+}

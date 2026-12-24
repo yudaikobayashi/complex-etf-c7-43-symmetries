@@ -1,0 +1,2 @@
+jobs done 700104/700104 (100.00%), boxes 1.1122e+13, left 0, capped 0
+ALL DONE, no box left: Z7 alone (x0 + 2 orbits) has no real solution

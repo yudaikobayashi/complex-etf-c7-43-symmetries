@@ -1,0 +1,9 @@
+*.exe
+*.spv
+code/gpu/build/
+code/gpu/z7pair-reps.txt
+code/gpu/z7pair-l24.out
+code/gpu/run.log
+code/gpu/PAUSE
+code/cpu/exp-table.bin
+__pycache__/

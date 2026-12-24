@@ -1,0 +1,35 @@
+== g21o2 ../g21.eq 0 0 0 1000000
+CPU reference: order-2 (exclude_cpu2)
+CPU time 107.0s
+CPU: job 0 L 0 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 499609 both-kept 500008 CPU-only-excluded (GPU safe side) 383 GPU-only-excluded (DANGER) 0
+== z14o2 ../z14.eq 0 0 0 1000000
+CPU reference: order-2 (exclude_cpu2)
+CPU time 30.5s
+CPU: job 0 L 0 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 499445 both-kept 500007 CPU-only-excluded (GPU safe side) 548 GPU-only-excluded (DANGER) 0
+== z7pair2 ../z7pair.eq 0 24 3842282 1000000
+CPU reference: order-2 (exclude_cpu2)
+CPU time 70.2s
+CPU: job 3842282 L 24 boxes 270751 left 0 (recorded 270751)
+compare: n=270751 both-excluded 135276 both-kept 135375 CPU-only-excluded (GPU safe side) 100 GPU-only-excluded (DANGER) 0
+== z7pair2 ../z7pair.eq 0 24 13176146 1000000
+CPU reference: order-2 (exclude_cpu2)
+CPU time 129.0s
+CPU: job 13176146 L 24 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 499784 both-kept 500006 CPU-only-excluded (GPU safe side) 210 GPU-only-excluded (DANGER) 0
+== z7pair2 ../z7pair.eq 0 24 16565943 1000000
+CPU reference: order-2 (exclude_cpu2)
+CPU time 140.7s
+CPU: job 16565943 L 24 boxes 1000001+ (truncated) left 0 (recorded 1000000)
+compare: n=1000000 both-excluded 499616 both-kept 500008 CPU-only-excluded (GPU safe side) 376 GPU-only-excluded (DANGER) 0
+== ctrl3o2 ../ctrl3.eq 0 0 0 1000000
+CPU reference: order-2 (exclude_cpu2)
+CPU time 2.9s
+CPU: job 0 L 0 boxes 27591 left 60 (recorded 27591)
+compare: n=27591 both-excluded 10024 both-kept 13855 CPU-only-excluded (GPU safe side) 3712 GPU-only-excluded (DANGER) 0
+== z6d3o2 ../z6d3.eq 0 0 0 1000000
+CPU reference: order-2 (exclude_cpu2)
+CPU time 0.0s
+CPU: job 0 L 0 boxes 1447 left 12 (recorded 1447)
+compare: n=1447 both-excluded 476 both-kept 735 CPU-only-excluded (GPU safe side) 236 GPU-only-excluded (DANGER) 0

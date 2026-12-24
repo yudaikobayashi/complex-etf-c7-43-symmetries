@@ -1,0 +1,27 @@
+ctrl3 TOTAL boxes 29283 gpu 0.01s wall 11.65s rate(gpu) 3.118e+06/s rate(wall) 2.513e+03/s
+ctrl3 job 0 L 0 boxes 29283 left 212
+ctrl3 CLUSTER 6 boxes near 2.69(=2pi*2.997/7) 1.80(=2pi*2.005/7) 1.80(=2pi*2.005/7) 5.39(=2pi*6.005/7)
+ctrl3 CLUSTER 5 boxes near 2.69(=2pi*2.997/7) 1.80(=2pi*2.005/7) 3.59(=2pi*4.000/7) 4.49(=2pi*5.002/7)
+ctrl3 CLUSTER 4 boxes near 5.39(=2pi*6.005/7) 3.59(=2pi*4.000/7) 3.59(=2pi*4.000/7) 4.49(=2pi*5.002/7)
+ctrl3 CLUSTER 6 boxes near 5.39(=2pi*6.005/7) 1.80(=2pi*2.005/7) 1.80(=2pi*2.005/7) 2.69(=2pi*2.997/7)
+ctrl3 CLUSTER 4 boxes near 3.59(=2pi*4.000/7) 5.39(=2pi*6.005/7) 4.49(=2pi*5.002/7) 3.59(=2pi*4.000/7)
+ctrl3 CLUSTER 6 boxes near 1.80(=2pi*2.005/7) 5.39(=2pi*6.005/7) 2.69(=2pi*2.997/7) 1.80(=2pi*2.005/7)
+ctrl3 CLUSTER 4 boxes near 2.69(=2pi*2.997/7) 0.90(=2pi*1.003/7) 1.80(=2pi*2.005/7) 2.69(=2pi*2.997/7)
+ctrl3 CLUSTER 7 boxes near 0.90(=2pi*1.003/7) 2.69(=2pi*2.997/7) 4.49(=2pi*5.002/7) 0.90(=2pi*1.003/7)
+ctrl3 CLUSTER 6 boxes near 5.39(=2pi*6.005/7) 3.59(=2pi*4.000/7) 0.90(=2pi*1.003/7) 2.69(=2pi*2.997/7)
+ctrl3 CLUSTER 7 boxes near 3.59(=2pi*4.000/7) 5.39(=2pi*6.005/7) 5.39(=2pi*6.005/7) 1.80(=2pi*2.005/7)
+ctrl3 CLUSTER 8 boxes near 4.49(=2pi*5.002/7) 0.90(=2pi*1.003/7) 1.80(=2pi*2.005/7) 5.39(=2pi*6.005/7)
+z6d3 TOTAL boxes 1223 gpu 0.00s wall 9.80s rate(gpu) 4.477e+05/s rate(wall) 1.248e+02/s
+z6d3 job 0 L 0 boxes 1223 left 20
+z6d3 CLUSTER 2 boxes near 0.90(=2pi*1.003/7) 4.49(=2pi*5.002/7)
+z6d3 CLUSTER 2 boxes near 1.80(=2pi*2.005/7) 5.39(=2pi*6.005/7)
+z6d3 CLUSTER 1 boxes near 1.80(=2pi*2.005/7) 2.69(=2pi*2.997/7)
+z6d3 CLUSTER 1 boxes near 2.69(=2pi*2.997/7) 1.80(=2pi*2.005/7)
+z6d3 CLUSTER 2 boxes near 4.49(=2pi*5.002/7) 0.90(=2pi*1.003/7)
+z6d3 CLUSTER 2 boxes near 5.39(=2pi*6.005/7) 1.80(=2pi*2.005/7)
+z6d3 CLUSTER 2 boxes near 0.90(=2pi*1.003/7) 2.69(=2pi*2.997/7)
+z6d3 CLUSTER 2 boxes near 2.69(=2pi*2.997/7) 0.90(=2pi*1.003/7)
+z6d3 CLUSTER 1 boxes near 3.59(=2pi*4.000/7) 4.49(=2pi*5.002/7)
+z6d3 CLUSTER 1 boxes near 4.49(=2pi*5.002/7) 3.59(=2pi*4.000/7)
+z6d3 CLUSTER 2 boxes near 3.59(=2pi*4.000/7) 5.39(=2pi*6.005/7)
+grep: ctl/g21.out: No such file or directory
